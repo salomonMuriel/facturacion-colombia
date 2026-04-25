@@ -1,0 +1,5 @@
+{
+  "extends": "../../nest-base/tsconfig.json",
+  "include": ["src/**/*", "scripts/**/*", "test/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

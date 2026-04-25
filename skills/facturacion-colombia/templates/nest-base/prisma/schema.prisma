@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocumentKind {
+  invoice
+  credit_note
+  debit_note
+}
+
+enum InvoiceStatus {
+  draft
+  signed
+  submitted
+  accepted
+  rejected
+  contingency
+}
+
+model Invoice {
+  id             String                 @id @default(uuid()) @db.Uuid
+  kind           DocumentKind
+  prefix         String
+  number         Int
+  issued_at      DateTime
+  status         InvoiceStatus
+  cufe           String?
+  customer_nit   String
+  total_cop      Decimal                @db.Decimal(20, 2)
+  canonical      Json
+  signed_xml     Bytes?
+  pdf            Bytes?
+  dian_response  Json?
+  status_history InvoiceStatusHistory[]
+  created_at     DateTime               @default(now())
+  updated_at     DateTime               @updatedAt
+
+  @@unique([prefix, number])
+  @@index([status, issued_at(sort: Desc)])
+  @@index([issued_at(sort: Desc)])
+}
+
+model InvoiceStatusHistory {
+  id         String        @id @default(uuid()) @db.Uuid
+  invoice_id String        @db.Uuid
+  status     InvoiceStatus
+  at         DateTime      @default(now())
+  detail     String?
+  invoice    Invoice       @relation(fields: [invoice_id], references: [id])
+
+  @@index([invoice_id, at])
+}
+
+model Event {
+  id          String   @id @default(uuid()) @db.Uuid
+  type        String
+  occurred_at DateTime @default(now())
+  instance_id String   @db.Uuid
+  payload     Json
+
+  @@index([occurred_at(sort: Desc)])
+  @@index([type])
+}
+
+model IdempotencyKey {
+  scope      String
+  key        String
+  response   Json
+  expires_at DateTime
+
+  @@id([scope, key])
+  @@index([expires_at])
+}

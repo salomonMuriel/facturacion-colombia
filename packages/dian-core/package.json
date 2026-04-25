@@ -1,0 +1,16 @@
+{
+  "name": "@scalia/dian-core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "DIAN-facing library: UBL 2.1 builder, XAdES-EPES signer, SOAP client, CUFE, PDF, contingency, RADIAN events. Stub stage — see README.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ]
+}

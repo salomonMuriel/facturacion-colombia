@@ -1,0 +1,17 @@
+{
+  "name": "facturacion-colombia",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Monorepo: Claude skill for scaffolding Colombian electronic invoicing systems, plus the @scalia/dian-core sibling package.",
+  "workspaces": [
+    "packages/*",
+    "skills/*",
+    "skills/facturacion-colombia/templates/nest-base",
+    "skills/facturacion-colombia/templates/adapters/excel-watcher"
+  ],
+  "scripts": {
+    "generate": "npm run generate -w @scalia/facturacion-colombia-skill --",
+    "validate-config": "npm run validate-config -w @scalia/facturacion-colombia-skill --"
+  }
+}

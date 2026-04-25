@@ -1,0 +1,78 @@
+# Example client.yaml — drives the generator end-to-end.
+# Adapter: excel-watcher. Stub dian-core. Caddy + Docker deployment.
+
+client:
+  nit: "900123456-8"
+  razon_social: "Acme Distribuidora S.A.S."
+  tipo: persona_juridica
+  regimen: responsable_iva
+  responsabilidades_rut: [5, 7]
+  municipio_principal:
+    codigo_dane: "11001"
+    nombre: "Bogotá D.C."
+  actividades_ciiu: ["4711"]
+
+dian:
+  estado_inicial: registrado
+  modo_actual: ninguno
+  certificado:
+    ca: "Andes SCD"
+    archivo: "./.secrets/cert.p12"
+    vence: "2026-12-15"
+  rangos_numeracion:
+    - prefijo: "FE"
+      desde: 1
+      hasta: 5000
+      resolucion: "18764000001234"
+      vence: "2027-01-15"
+
+migration:
+  desde: null
+
+origen_facturas:
+  adapter: excel-watcher
+  excel_watcher:
+    dir: "/var/lib/facturacion/incoming"
+    poll_ms: 30000
+    stable_polls: 2
+    sheet: "Facturas"
+    issuer_nit: "900123456-8"
+    issuer_razon_social: "Acme Distribuidora S.A.S."
+
+operacion:
+  volumen_mensual_aprox: 200
+  patron: continuo
+  trigger: automatico
+  horario: horario_comercial
+
+casos_especiales:
+  exportacion: false
+  exenta_iva: false
+  aiu: false
+  mandatos: false
+  retenciones_en_factura:
+    rete_fuente: false
+    rete_iva: false
+    rete_ica: false
+  anticipos: false
+  notas_credito_debito:
+    frecuencia: ocasional
+  documento_equivalente_pos: false
+  radian_titulo_valor: false
+
+deployment:
+  consultor_id: "consultoria-acme-001"
+  contacto: "ops@acme.example"
+  host: "vps.acme.example"
+  domain: "factura.acme.example"
+  docker: true
+  proxy: caddy
+  storage:
+    local: true
+  database: postgres
+  control_plane:
+    api_key_env: CONTROL_PLANE_API_KEY
+
+dian_core:
+  version: "0.1.0"
+  anexo_tecnico: "1.9"

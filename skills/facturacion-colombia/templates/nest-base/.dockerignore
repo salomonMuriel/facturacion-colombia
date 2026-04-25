@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+.git
+.gitignore
+test
+pruebas-scenarios
+*.log
+.DS_Store

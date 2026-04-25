@@ -1,0 +1,59 @@
+name: facturacion-{{client.nit}}
+
+services:
+  app:
+    build: .
+    image: facturacion-{{client.nit}}:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:{{postgres_password}}@postgres:5432/facturacion?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./.secrets:/app/.secrets:ro
+    expose:
+      - "3000"
+    networks:
+      - facturacion
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: {{postgres_password}}
+      POSTGRES_DB: facturacion
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d facturacion"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - facturacion
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    networks:
+      - facturacion
+
+networks:
+  facturacion:
+
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:
